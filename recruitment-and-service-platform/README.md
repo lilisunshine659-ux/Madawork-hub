@@ -59,6 +59,24 @@ ADMIN_EMAIL=votre@email.mg ADMIN_PASSWORD='un-mot-de-passe-tres-solide' node scr
 Toute nouvelle inscription depuis `/inscription` crée un membre standard ;
 le premier compte d'une base vide devient aussi administrateur automatiquement.
 
+## Déploiement Vercel + Neon (ou tout PostgreSQL hébergé)
+
+1. Créez un projet Neon (console.neon.tech) et copiez la chaîne de connexion
+   (`postgresql://…?sslmode=require`).
+2. Dans Vercel → votre projet → **Settings → Environment Variables**, ajoutez
+   `DATABASE_URL` avec cette chaîne (en Production). Redéployez si besoin.
+3. Les tables sont créées **automatiquement au premier démarrage**
+   (`src/instrumentation.ts`). Pour initialiser/ vérifier manuellement, ouvrez
+   une seule fois `https://<votre-projet>.vercel.app/api/setup` :
+   la réponse doit être `{"ok":true,"ready":true,"users":0}`.
+4. Ouvrez ensuite `/inscription` : **le premier compte devient automatiquement
+   administrateur**. Connectez-vous puis renseignez vos vrais numéros Mobile
+   Money et tarifs dans `/admin/reglages`.
+
+Sans déploiement Vercel, vous pouvez aussi coller le contenu de `schema.sql`
+à la racine du projet dans **Neon Console → SQL Editor → Run**, ou lancer
+`npx drizzle-kit push` en local avec `DATABASE_URL` pointant vers Neon.
+
 ## Notes
 
 - Les mots de passe ne sont jamais stockés en clair (scrypt + sel unique).
